@@ -1,13 +1,13 @@
 /* Rich ink-and-paper motion, with a quiet alternative in the same interface. */
 #motionLayer{position:absolute;inset:0;pointer-events:none;z-index:10;overflow:hidden;border-radius:inherit}
 #paperSweep{position:absolute;left:0;top:0;width:55%;height:100%;background:#f3dba5;opacity:0;transform:translateX(-120%);border-inline:5px solid #fffaf080}
-#chapterAccent{position:absolute;right:85px;top:315px;max-width:650px;padding:12px 20px;background:#fffaf0ed;color:#665773;border-left:5px solid #d7aa58;font-family:'KaiTi','STKaiti',var(--font);font-size:29px;opacity:0}
+#chapterAccent{position:absolute;right:85px;top:315px;max-width:650px;padding:12px 20px;background:#fffaf0ed;color:#8c433e;border-left:5px solid #d7aa58;font-family:'KaiTi','STKaiti',var(--font);font-size:29px;opacity:0}
 .ink-mark{position:absolute;width:15px;height:3px;border-radius:3px;opacity:0;transform-origin:center;will-change:transform,opacity}
-#actionRing{position:absolute;width:80px;height:50px;border:3px solid #8a7a9e;border-radius:50%;opacity:0;will-change:transform,opacity}
+#actionRing{position:absolute;width:80px;height:50px;border:3px solid #be605a;border-radius:50%;opacity:0;will-change:transform,opacity}
 #motionToggle{position:absolute;right:134px;top:22px;z-index:12;border:1.5px solid #30304c50;background:#fffaf0;color:var(--ink);font:inherit;font-size:14px;border-radius:20px;padding:9px 15px;cursor:pointer}
 #logo{padding-right:280px}
 button,.pill,#startCue{transition:background-color .18s,border-color .18s,box-shadow .18s,filter .18s}
-button:hover,.pill:hover{filter:brightness(1.025);border-color:#8a7a9e}
+button:hover,.pill:hover{filter:brightness(1.025);border-color:#be605a}
 #motionToggle:focus-visible,button:focus-visible{outline:3px solid #458475;outline-offset:4px}
 #startCue:hover{background:#f1cf87;box-shadow:0 6px 0 #30304c14}
 .pill:hover{background:#f5ead5}.pill.on{box-shadow:inset 0 -3px 0 #45847530}

@@ -20,7 +20,7 @@ window.Fading=(()=>{
     a.onfinish=a.oncancel=()=>{if(active.get(node)===a)active.delete(node);};
   }
   function clear(){for(const a of active.values())a.cancel();active.clear();}
-  const colors=['#a57caf','#de8973','#dfb45f','#72a48e','#8b9fb7'];
+  const colors=['#dd584e','#de8973','#dfb45f','#72a48e','#8b9fb7'];
   function ripple(x=1185,y=745,big=false,delay=0){
     const node=el('paintRipple'+rippleCursor++%6);node.style.left=x+'px';node.style.top=y+'px';node.style.borderColor=colors[rippleCursor%5];
     animate(node,[{opacity:0,transform:'translate(-50%,-50%) rotate(-8deg) scale(.25)'},{opacity:.8,offset:.12},{opacity:0,transform:'translate(-50%,-50%) rotate(8deg) scale('+(big?5:1.65)+')'}],big?1700:750,delay);
@@ -58,7 +58,7 @@ window.Fading=(()=>{
     paint(milestone?30:12,milestone);ripple();dab(milestone);
     if(milestone){ripple(1185,745,true,130);stroke();}
     animate(el('colorWash'),[{opacity:0,transform:'scale(.65)'},{opacity:.6,offset:.2},{opacity:0,transform:'scale(1.8)'}],950);
-    animate(el('playCpr'),[{boxShadow:'0 0 0 0 #aa83b000'},{boxShadow:'0 0 0 7px #aa83b030',offset:.25},{boxShadow:'0 0 0 14px #aa83b000'}],420);
+    animate(el('playCpr'),[{boxShadow:'0 0 0 0 #d8635a00'},{boxShadow:'0 0 0 7px #d8635a30',offset:.25},{boxShadow:'0 0 0 14px #d8635a00'}],420);
 
   }
   function shock(){
