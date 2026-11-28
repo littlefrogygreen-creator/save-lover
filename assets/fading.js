@@ -6,7 +6,7 @@ window.Fading=(()=>{
   stage.insertAdjacentHTML('beforeend',`
     <svg id="colorScene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <defs><radialGradient id="colorFeather"><stop offset="0" stop-color="white"/><stop offset=".55" stop-color="white"/><stop offset="1" stop-color="black"/></radialGradient>
-      <mask id="colorWindow"><rect width="1600" height="900" fill="black"/><ellipse id="colorHalo" cx="1185" cy="635" rx="380" ry="235" fill="url(#colorFeather)"/></mask></defs>
+      <mask id="colorWindow"><rect width="1600" height="900" fill="black"/><ellipse id="colorHalo" cx="1185" cy="745" rx="380" ry="235" fill="url(#colorFeather)"/></mask></defs>
       <use href="#sceneDrawing" mask="url(#colorWindow)"/>
     </svg>
     <div id="fadingPaper" aria-hidden="true"></div>
@@ -21,23 +21,23 @@ window.Fading=(()=>{
   }
   function clear(){for(const a of active.values())a.cancel();active.clear();}
   const colors=['#a57caf','#de8973','#dfb45f','#72a48e','#8b9fb7'];
-  function ripple(x=1185,y=635,big=false,delay=0){
+  function ripple(x=1185,y=745,big=false,delay=0){
     const node=el('paintRipple'+rippleCursor++%6);node.style.left=x+'px';node.style.top=y+'px';node.style.borderColor=colors[rippleCursor%5];
     animate(node,[{opacity:0,transform:'translate(-50%,-50%) rotate(-8deg) scale(.25)'},{opacity:.8,offset:.12},{opacity:0,transform:'translate(-50%,-50%) rotate(8deg) scale('+(big?5:1.65)+')'}],big?1700:750,delay);
   }
   function dab(big=false){
-    const node=el('paintDab'+dabCursor++%12);node.style.left=(1120+Math.sin(dabCursor*2.4)*100)+'px';node.style.top=(610+Math.cos(dabCursor*1.8)*55)+'px';node.style.background=colors[dabCursor%5];
+    const node=el('paintDab'+dabCursor++%12);node.style.left=(1120+Math.sin(dabCursor*2.4)*100)+'px';node.style.top=(720+Math.cos(dabCursor*1.8)*55)+'px';node.style.background=colors[dabCursor%5];
     animate(node,[{opacity:0,transform:'translate(-50%,-50%) scale(.2) rotate(-12deg)'},{opacity:.2,offset:.16},{opacity:.12,offset:.5},{opacity:0,transform:'translate(-50%,-50%) scale('+(big?4:1.7)+') rotate(15deg)'}],big?2200:1300);
   }
   function stroke(big=false){
-    const node=el('paintStroke'+strokeCursor++%8);node.style.left=(big?500:990+Math.sin(strokeCursor)*65)+'px';node.style.top=(big?720:704+Math.cos(strokeCursor)*20)+'px';node.style.width=(big?1000:360)+'px';node.style.background=colors[strokeCursor%5];
+    const node=el('paintStroke'+strokeCursor++%8);node.style.left=(big?500:990+Math.sin(strokeCursor)*65)+'px';node.style.top=(big?830:814+Math.cos(strokeCursor)*20)+'px';node.style.width=(big?1000:360)+'px';node.style.background=colors[strokeCursor%5];
     animate(node,[{opacity:0,clipPath:'inset(0 100% 0 0)',transform:'rotate(-2deg)'},{opacity:.4,clipPath:'inset(0 0 0 0)',offset:.35},{opacity:0,clipPath:'inset(0 0 0 0)',transform:'rotate(1deg)'}],big?2300:1300);
   }
   function paint(n=12,big=false){
     if(gentle())return;
     for(let i=0;i<n;i++){
       const p=el('paintPetal'+cursor++%48),angle=i*2.399+cursor*.3,reach=(big?330:140)*(1+(i%3)*.2);
-      p.style.background=colors[cursor%5];p.style.left='1185px';p.style.top='635px';p.style.borderRadius=i%3===0?'50%':'70% 25% 65% 30%';p.style.width=(i%3===0?5:10)+'px';p.style.height=(i%3===0?5:22)+'px';
+      p.style.background=colors[cursor%5];p.style.left='1185px';p.style.top='745px';p.style.borderRadius=i%3===0?'50%':'70% 25% 65% 30%';p.style.width=(i%3===0?5:10)+'px';p.style.height=(i%3===0?5:22)+'px';
       animate(p,[{opacity:0,transform:'translate(-50%,-50%) scale(.2)'},{opacity:.8,offset:.12},{opacity:.5,offset:.5},{opacity:0,transform:`translate(${Math.cos(angle)*reach}px,${Math.sin(angle)*reach*.65-45}px) rotate(${angle*80}deg) scale(${big?1.8:1})`}],big?1900:1050);
     }
   }
@@ -48,7 +48,7 @@ window.Fading=(()=>{
     if(warm){warmth=0;shockAt=-1e9;}
     if(s==='COLLAPSE'){warmth=0;animate(el('fadingPaper'),[{opacity:0},{opacity:.6,offset:.5},{opacity:0}],1900);}
     if(['INTRO','CALL','POSTURE','AED_ON','CPR'].includes(s))sweep();
-    if(s==='COLLAPSE'){paint(32,true);ripple(1185,665,true);}
+    if(s==='COLLAPSE'){paint(32,true);ripple(1185,775,true);}
     if(s==='CPR')animate(el('playCpr'),[{opacity:0,transform:'translateY(12px) rotate(-.6deg)'},{opacity:1,transform:'none'}],650);
     if(s==='ENDING'){clear();}
   }
@@ -56,14 +56,14 @@ window.Fading=(()=>{
     lastPress=performance.now();warmth=Math.min(1,warmth+.065);
     const milestone=(G.roundCount+1)%10===0;
     paint(milestone?30:12,milestone);ripple();dab(milestone);
-    if(milestone){ripple(1185,635,true,130);stroke();}
+    if(milestone){ripple(1185,745,true,130);stroke();}
     animate(el('colorWash'),[{opacity:0,transform:'scale(.65)'},{opacity:.6,offset:.2},{opacity:0,transform:'scale(1.8)'}],950);
     animate(el('playCpr'),[{boxShadow:'0 0 0 0 #aa83b000'},{boxShadow:'0 0 0 7px #aa83b030',offset:.25},{boxShadow:'0 0 0 14px #aa83b000'}],420);
 
   }
   function shock(){
     shockAt=performance.now();warmth=Math.max(warmth,.65);paint(48,true);
-    ripple(1185,635,true);ripple(1185,635,true,180);ripple(1185,635,true,360);dab(true);stroke(true);sweep();
+    ripple(1185,745,true);ripple(1185,745,true,180);ripple(1185,745,true,360);dab(true);stroke(true);sweep();
     animate(el('colorRibbon'),[{opacity:0,transform:'scaleX(.05)'},{opacity:.6,offset:.2},{opacity:0,transform:'scaleX(1)'}],2300);
     animate(el('colorWave'),[{opacity:0,transform:'translate(-50%,-50%) scale(.15)'},{opacity:.65,offset:.15},{opacity:0,transform:'translate(-50%,-50%) scale(4)'}],1800);
   }

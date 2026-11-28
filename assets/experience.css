@@ -20,7 +20,7 @@ body{background:#252439}
 #chapterTrail span{display:flex;align-items:center;gap:7px}#chapterTrail i{font-style:normal;width:23px;height:23px;border:1.5px solid #b3abb6;border-radius:50%;display:grid;place-items:center;font-size:12px}
 #chapterTrail .current{color:var(--ink);font-weight:700}#chapterTrail .current i{background:#f2dba5;border-color:var(--ink)}#chapterTrail .done{color:var(--jade)}#chapterTrail .done i{background:#e1ecdf;border-color:var(--jade)}
 #chapterTrail em{margin-left:auto;font-size:13px;font-style:normal;font-variant-numeric:tabular-nums;color:#777181}
-#objective{top:130px;padding:10px 22px;background:#fffaf0f5;color:var(--ink);border:2px solid var(--ink);border-radius:16px 20px 15px 18px;box-shadow:none;gap:14px;max-width:1100px}
+#objective{top:362px;padding:10px 22px;background:#fffaf0f5;color:var(--ink);border:2px solid var(--ink);border-radius:16px 20px 15px 18px;box-shadow:none;gap:14px;max-width:1100px}
 #objective .zh{font-size:25px;font-weight:600}#objective .en{font-size:13px;color:#777181}#objIcon{background:#8d80a1;padding:5px}#objIcon svg{width:42px;height:42px}#objective .ring{width:48px;height:48px}
 .dim #scene{filter:brightness(.95) saturate(.75)}
 .card,#brief,#airCard{background:var(--paper);color:var(--ink);border:2px solid var(--ink);border-radius:21px 25px 18px 22px;box-shadow:none}

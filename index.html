@@ -343,7 +343,8 @@ html,body{height:100%;margin:0;background:#0d0605;overflow:hidden;font-family:va
 <svg id="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
   <g id="sceneDrawing">
   <!-- Background and characters are separate so collapse leaves the chair in place. -->
-  <image id="teaRoomArt" href="assets/art/tea-room-clean.png" width="1600" height="900" preserveAspectRatio="none"/>
+  <image id="teaRoomArt" href="assets/art/tea-room-cm.png" width="1600" height="900" preserveAspectRatio="none"/>   <!-- matches the real set: window left, CM茶樓 plaque centre-top with the AED below it, 3D 茶樓 sign right -->
+  <g id="roomFloorShift" transform="translate(0,110)">   <!-- table, props and grandma sit 110 lower to leave the wall for the signs -->
   <g id="teaProps" stroke="#30304c" stroke-width="3" fill="#fffaf0" stroke-linecap="round" stroke-linejoin="round">
     <g id="teaPotMotion"><path d="M875 402q-6 42 30 43 39 1 35-40Z"/><path d="M877 410q-28-12-26 6t28 16M939 409l28-22q-2 26-28 37" fill="none"/><path d="M881 400q24-18 49 1M906 390v-8" fill="none"/><path d="M882 423l45 1" stroke="#d97865"/></g>
     <path id="teaStream" d="M1007 371q24 30 7 74" fill="none" stroke="#b88d53" stroke-width="3" stroke-dasharray="3 5" opacity="0"/>
@@ -367,6 +368,7 @@ html,body{height:100%;margin:0;background:#0d0605;overflow:hidden;font-family:va
   <g id="bang" transform="translate(1090,440)" opacity="0">
     <path d="M0-120L34-58 104-92 76-24 150 0 76 26 104 94 34 58 0 124-34 58-104 94-76 26-150 0-76-24-104-92-34-58Z" fill="#ffe14d" stroke="#111" stroke-width="7" stroke-linejoin="round"/>
     <text x="0" y="30" text-anchor="middle" font-size="96" font-weight="900" fill="#d42a1e" stroke="#111" stroke-width="5" paint-order="stroke" font-family="'Noto Sans TC','Microsoft JhengHei',sans-serif">砰！</text>
+  </g>
   </g>
   </g>
 </svg>
