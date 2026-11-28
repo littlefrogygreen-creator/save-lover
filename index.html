@@ -1070,7 +1070,7 @@ const ENTER = {
       if(G.aedLifted) aedTurnOn();                       // AED already in hand
       else if('aedLift' in PLACED){ G.waitLift=true; G.tState=performance.now(); }   // wait for it to be lifted off its stand
       else go('AED_PADS'); }); },   // no AED stand sensor: carry on as before
-  AED_PADS(){ if(SEEN.pads) aedStep(2,'照圖貼好兩塊電極片，貼啱位 AED 就會自動分析','Attach both pads where shown; the AED starts analysing by itself'); else aedStep(2,'照圖貼好兩塊電極片後，按實體 AED 按鈕確認','Attach both pads, then press the physical AED button'); setObj('pads'); beep(1000,.12); G.tState=performance.now();
+  AED_PADS(){ aedStep(2,'照圖貼好兩塊電極片','Attach both pads where shown'); setObj('pads'); beep(1000,.12); G.tState=performance.now();
     G.aedHintAt=performance.now(); aedPadHint(); },
   AED_ANALYSE(){ aedStep(3,'分析緊心律…… 唔好掂病人','Analysing heart rhythm — do not touch'); setObj('analyse'); led(4); G.tState=performance.now(); $('#aedPadsScene').setAttribute('opacity',1); mark('pads','ok');
     show('aed','「正在分析心律。不要觸碰病人。」','“Analysing heart rhythm. Do not touch the patient.”'); },

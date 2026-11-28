@@ -57,3 +57,7 @@
 #stage[data-motion='soft'] .paint-petal,#stage[data-motion='soft'] #colorWave,#stage[data-motion='soft'] #colorWash{display:none}
 #stage[data-motion='soft'] #paintAccents{display:none}
 @media(prefers-reduced-motion:reduce){#stage #scene,#colorScene{transition:none}#paintLayer,#paintAccents,#fadingPaper{display:none}}
+/* Bigger on-screen hints: readable from where the player kneels by the mannequin */
+#aedLcd{font-size:36px;line-height:1.25}#aedLcd small{font-size:18px}
+#aedSteps div{font-size:21px}#aedSteps div b{font-size:14px}
+#chapterTrail{font-size:18px;gap:24px}

@@ -20,8 +20,8 @@ body{background:#252439}
 #chapterTrail span{display:flex;align-items:center;gap:7px}#chapterTrail i{font-style:normal;width:23px;height:23px;border:1.5px solid #b3abb6;border-radius:50%;display:grid;place-items:center;font-size:12px}
 #chapterTrail .current{color:var(--ink);font-weight:700}#chapterTrail .current i{background:#f2dba5;border-color:var(--ink)}#chapterTrail .done{color:var(--jade)}#chapterTrail .done i{background:#e1ecdf;border-color:var(--jade)}
 #chapterTrail em{margin-left:auto;font-size:13px;font-style:normal;font-variant-numeric:tabular-nums;color:#777181}
-#objective{top:362px;padding:10px 22px;background:#fffaf0f5;color:var(--ink);border:2px solid var(--ink);border-radius:16px 20px 15px 18px;box-shadow:none;gap:14px;max-width:1100px}
-#objective .zh{font-size:25px;font-weight:600}#objective .en{font-size:13px;color:#777181}#objIcon{background:#8d80a1;padding:5px}#objIcon svg{width:42px;height:42px}#objective .ring{width:48px;height:48px}
+#objective{top:352px;padding:16px 34px;background:#fffaf0f5;color:var(--ink);border:3px solid var(--ink);border-radius:16px 20px 15px 18px;box-shadow:none;gap:22px;max-width:1300px}#objective svg{width:84px;height:84px}
+#objective .zh{font-size:44px;font-weight:800;line-height:1.2}#objective .en{font-size:19px;color:#5f586b;margin-top:4px}#objIcon{background:#8d80a1;padding:5px}#objIcon svg{width:42px;height:42px}#objective .ring{width:64px;height:64px}
 .dim #scene{filter:brightness(.95) saturate(.75)}
 .card,#brief,#airCard{background:var(--paper);color:var(--ink);border:2px solid var(--ink);border-radius:21px 25px 18px 22px;box-shadow:none}
 .card h3{color:var(--jade)}#brief{left:130px;right:130px;top:230px;bottom:215px;padding:22px 28px}#brief h2{font-size:30px}#brief .bs{border:1.5px solid #30304c25;border-radius:16px}#brief .bs.on{border-color:var(--jade);background:#eaf0e2}#brief .bs b{font-size:23px}#brief .bs span{font-size:16px}#brief .bs svg{height:125px}#briefFoot{font-size:16px}#briefGo{color:var(--jade)}
