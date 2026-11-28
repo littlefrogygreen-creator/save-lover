@@ -761,7 +761,7 @@ function musicLevel(S){
    2) Distance sensor on a small Arduino over USB serial, one line per reading:   D,<millimetres>
       Game -> Arduino (optional chest light):  L,0 off / L,1 beat / L,2 good / L,3 bad / L,4 hands off
    ===================================================================== */
-const HW = { contact:0, touch:0, chin:0, chinEv:0, tof:-1, base:0, depth:0, shoulder:0, aed:false, lid:0, pad1:0, pad2:0, shock:0, breath:0, pot:0, posC:0, posLow:0 };
+const HW = { contact:0, touch:0, chin:0, chinEv:0, tof:-1, base:0, depth:0, shoulder:0, aed:false, lid:0, pad1:0, pad2:0, shock:0, breath:0, pot:0, aedLift:0, pads:0, padsEv:0, posC:0, posLow:0 };
 const PREV = { aed:false };
 let port=null, writer=null, serialOk=false, lastFrame=0;
 
@@ -792,14 +792,14 @@ function led(n){ if(ledNow!==n){ ledNow=n; send('L,'+n); } }
 function ledFlash(n){ send('L,'+n); ledNow=''; }
 
 /* ----- Makey Makey / keyboard ----- */
-const KEYS = { arrowleft:'shoulder', arrowup:'aed', arrowdown:'pot', w:'chin' };   // + Space = chest pushed 5 cm; W = chin lifted (tilt switch in the head)
-const LIFT = { pot:1 };          // key released = object picked up
+const KEYS = { arrowleft:'shoulder', arrowup:'aed', arrowdown:'pot', w:'chin', d:'aedLift', a:'pads', s:'shock' };   // D = AED lifted off its stand (reed switch), A = both pads on the chest (pad contacts in series), S = AED shock button   // + Space = chest pushed 5 cm; W = chin lifted (tilt switch in the head)
+const LIFT = { pot:1, aedLift:1 };          // key released = object picked up
 const HOLD = { aed:1, shock:1, touch:1 }; // AED button uses a fresh press, not a release
 function setHeldInput(k, pressed){ HW[k]=k==='aed' ? Boolean(pressed) : Number(pressed); }
                                                  // lid / pad1 / pad2 stay on once pressed, until the game resets
 const SIM = { down:false, target:55, d:0, was:false };
 const SIMOBJ = [
-  ['pot','茶壺','↓'],['shoulder','膊頭','←'],['chin','下巴','W'],['aed','AED','↑'],
+  ['pot','茶壺','↓'],['shoulder','膊頭','←'],['chin','下巴','W'],['aedLift','拎AED','D'],['pads','貼片','A'],['shock','電擊','S'],['aed','AED掣','↑'],
 ];
 const simBox=$('#simObjs');
 SIMOBJ.forEach(([k,label,key])=>{ const b=document.createElement('button'); b.id='sim_'+k; b.innerHTML=label+'<kbd>'+key+'</kbd>';
@@ -810,12 +810,14 @@ function simAct(k){ audio();
   if(k==='shoulder'){ HW.shoulder=900; return; }
   if(k==='shock'){ HW.shockEv=1; return; }
   if(k==='chin'){ HW.chinEv=1; return; }
+  if(k==='pads'){ SEEN.pads=1; HW.padsEv=1; return; }
+  if(k==='aedLift'){ PLACED.aedLift=1; HW.aedLift=1; setTimeout(()=>HW.aedLift=0,250); return; }
 
   if(k==='pot'){ HW[k]=1; setTimeout(()=>HW[k]=0,250); return; }   // momentary
   if(LIFT[k]){ HW[k]=HW[k]?0:1; return; }
   setHeldInput(k,true);
 }
-const PLACED={};   // 1 = the object is sitting on its switch (its key is held), 0 = lifted; only keys we have seen
+const PLACED={}; const SEEN={};   // SEEN: optional sensors that have reported at least once   // 1 = the object is sitting on its switch (its key is held), 0 = lifted; only keys we have seen
 addEventListener('keydown',e=>{ audio(); const k=e.key.toLowerCase();
   if(k==='w' && G.state==='ATTRACT'){ e.preventDefault(); if(!e.repeat) toggleMode(); return; }
   const m=KEYS[k]; if(m && LIFT[m]) PLACED[m]=1;
@@ -825,6 +827,7 @@ addEventListener('keydown',e=>{ audio(); const k=e.key.toLowerCase();
     else if(m==='shoulder'){ if(!e.repeat) HW.shoulder=900; }
 
     else if(m==='chin'){ if(!e.repeat){ HW.chinEv=1; } HW.chin=1; }
+    else if(m==='pads'){ SEEN.pads=1; if(!e.repeat) HW.padsEv=1; HW.pads=1; }
     else { if(m==='shock' && !e.repeat) HW.shockEv=1; setHeldInput(m,true); if(m==='aed'&&!e.repeat){PREV[m]=HW[m];fire(m);} }
     return; }
   if(e.repeat) return;
@@ -835,7 +838,7 @@ addEventListener('keydown',e=>{ audio(); const k=e.key.toLowerCase();
     else if(G.state==='ATTRACT') simAct('pot');
   }
 });
-addEventListener('keyup',e=>{ const m=KEYS[e.key.toLowerCase()]; if(m && LIFT[m]) PLACED[m]=0; if(m==='chin') HW.chin=0;
+addEventListener('keyup',e=>{ const m=KEYS[e.key.toLowerCase()]; if(m && LIFT[m]) PLACED[m]=0; if(m==='chin') HW.chin=0; if(m==='pads') HW.pads=0;
   if(m){ if(LIFT[m]) HW[m]=1; else if(HOLD[m]) setHeldInput(m,false); }
   if(e.code==='Space'){ SIM.down=false; HW.contact=0; } });
 const sensorLive = ()=> serialOk && performance.now()-lastFrame<1000;   // distance sensor is sending: use it; otherwise use the Space contact point
@@ -999,7 +1002,7 @@ function reset(){
   stopCallRing();
   Experience.reset();
   clearTimeout(G.qTimer); clearTimeout(G.noteT); stopVoice(); if(window.speechSynthesis) try{speechSynthesis.cancel()}catch(e){}
-  Object.assign(G,{ state:'ATTRACT', busy:false, queue:[], then:null, surv:85, comps:[], round:0, roundCount:0, lastComp:0, log:{}, flags:{}, breathAcc:0, aedFetched:false, called:false, shocked:false, t0:0, pending:[], tShock:0, tResume:0, touchLatch:false, anT:0, lastContact:0, warned:false, shallow:0, clearTouches:0 });
+  Object.assign(G,{ state:'ATTRACT', busy:false, queue:[], then:null, surv:85, comps:[], round:0, roundCount:0, lastComp:0, log:{}, flags:{}, breathAcc:0, aedFetched:false, aedLifted:false, waitLift:false, called:false, shocked:false, t0:0, pending:[], tShock:0, tResume:0, touchLatch:false, anT:0, lastContact:0, warned:false, shallow:0, clearTouches:0 });
   HW.contact=0; $('#lampCount').textContent='0 下到位';
   ['#dialog','#cpr','#realHeart','#aed','#debrief','#surv','#clock','#cert','#photo','#brief','#airCard'].forEach(s=>$(s).style.display='none'); hideObj(); clearTimeout(G.certT); clearTimeout(G.photoT); clearTimeout(G.briefT);
   music('tea');
@@ -1059,8 +1062,13 @@ const ENTER = {
   AED_WAIT(){ go('AED_ON'); },
   AED_ON(){ $('#cpr').style.display='none'; $('#stage').classList.add('dim'); $('#aed').style.display='flex'; tag('場景四 · AED','SCENE 4 · DEFIBRILLATOR'); setObj('lid'); led(0);
     aedStep(1,'拿取 AED，跟住教學貼上電極片','Get the AED and follow the pad instructions'); setObj('fetch');
-    say([['op','「做得好，千祈唔好停！附近有冇 AED？睇下牆上面綠色嗰個標誌，即刻攞過嚟！」','Look for the green AED sign and bring it here.']], ()=>go('AED_PADS')); },
-  AED_PADS(){ aedStep(2,'照圖貼好兩塊電極片後，按實體 AED 按鈕確認','Attach both pads, then press the physical AED button'); setObj('pads'); beep(1000,.12); G.tState=performance.now();
+    G.waitLift=false;
+    say([['op','「做得好，千祈唔好停！附近有冇 AED？睇下牆上面綠色嗰個標誌，即刻攞過嚟！」','Look for the green AED sign and bring it here.']], ()=>{
+      if(G.state!=='AED_ON') return;
+      if(G.aedLifted) aedTurnOn();                       // AED already in hand
+      else if('aedLift' in PLACED){ G.waitLift=true; G.tState=performance.now(); }   // wait for it to be lifted off its stand
+      else go('AED_PADS'); }); },   // no AED stand sensor: carry on as before
+  AED_PADS(){ if(SEEN.pads) aedStep(2,'照圖貼好兩塊電極片，貼啱位 AED 就會自動分析','Attach both pads where shown; the AED starts analysing by itself'); else aedStep(2,'照圖貼好兩塊電極片後，按實體 AED 按鈕確認','Attach both pads, then press the physical AED button'); setObj('pads'); beep(1000,.12); G.tState=performance.now();
     G.aedHintAt=performance.now(); aedPadHint(); },
   AED_ANALYSE(){ aedStep(3,'分析緊心律…… 唔好掂病人','Analysing heart rhythm — do not touch'); setObj('analyse'); led(4); G.tState=performance.now(); $('#aedPadsScene').setAttribute('opacity',1); mark('pads','ok');
     show('aed','「正在分析心律。不要觸碰病人。」','“Analysing heart rhythm. Do not touch the patient.”'); },
@@ -1068,6 +1076,8 @@ const ENTER = {
     show('aed','「建議電擊。所有人離開病人。」','Shock advised. Everyone stand clear.'); },
   ENDING(){ hideObj(); $('#cpr').style.display='none'; $('#aed').style.display='none'; led(0); $('#stage').classList.remove('dim'); ending(); },
 };
+function aedTurnOn(){ G.waitLift=false; G.aedFetched=true; mark('aedFetch','ok'); mark('aedOn','ok'); beep(660,.1);
+  say([['aed','「AED 已開機。請保持冷靜，跟住指示做。」','“AED on. Stay calm and follow the instructions.”']], ()=>{ if(G.state==='AED_ON') go('AED_PADS'); }); }
 function aedStep(n, zh, en){ $('#aedLcd').innerHTML = zh+'<small>'+en+'</small>';
   document.querySelectorAll('#aedSteps div').forEach(d=>{ const s=+d.dataset.s; d.className = s<n?'done': s===n?'now':''; });
   $('#shockBtn').classList.remove('arm'); }
@@ -1110,6 +1120,7 @@ function connectCall(){
 function fire(ev, data){
   if(ev==='phone' || ev==='dial') return; // Phone calls belong to the story, never hardware input.
   G.lastEvent=performance.now();
+  if(ev==='aedLift') G.aedLifted=true;
   Experience.action(ev);
   if(G.state==='ATTRACT'){ if(ev==='pot') requestStart(); return; }
   if(G.state==='PHOTO') return;
@@ -1122,7 +1133,12 @@ function fire(ev, data){
   if(G.busy){ if(ev!=='comp' && !G.pending.includes(ev)) G.pending.push(ev); return; }   // cutscene playing: replay afterwards
   const S=G.state;
 
-  if(S==='AED_PADS' && ev==='aed'){
+  if(ev==='aedLift'){
+    if(S==='AED_ON'){ if(G.waitLift) aedTurnOn(); return; }   // still talking: the AED_ON line's callback sees G.aedLifted
+    if(S.startsWith('AED_')) return;
+    ev='aed';                                                   // picked up early: same as fetching it early
+  }
+  if(S==='AED_PADS' && (ev==='pads' || ev==='aed')){
     G.aedFetched=true; mark('aedFetch','ok'); mark('aedOn','ok'); go('AED_ANALYSE'); return;
   }
   if(S==='AED_SHOCK' && (ev==='aed'||ev==='shock') && !G.shocked){ aedShock(); return; }
@@ -1200,6 +1216,7 @@ function frame(now){
     if(S==='BREATH' && G.objKey==='breath'){
       const el=now-G.tState; ring(el/CFG.breathMs); if(el>CFG.breathMs||FAST) go('PRECPR');
     }
+    if(S==='AED_ON' && G.waitLift && !G.busy && now-G.tState>20000){ mark('aedFetch','mid','好耐先攞到 AED'); aedTurnOn(); }   // stand sensor silent for 20 s: carry on
     if(S==='AED_PADS' && now-G.aedHintAt>15000 && !VO.src && !VO.el && !(window.speechSynthesis && (speechSynthesis.speaking || speechSynthesis.pending))){ G.aedHintAt=now; aedPadHint(); }
     else if(S==='AED_ANALYSE'){ const el=now-G.tState; ring(el/CFG.aedAnalyseMs);
       if(Math.floor(el/600)!==Math.floor((el-dt)/600)) beep(1200,.05,'sine',.1);
@@ -1237,7 +1254,7 @@ function frame(now){
   if(S!=='ATTRACT' && !S.startsWith('AED_') && !G.busy && now-G.lastEvent>CFG.idleResetMs && !FAST) reset();
   // operator panel
   if($('#sim').classList.contains('open')){
-    $('#raw').textContent = `聲音 ${AC?AC.state:'未啟動（點一下畫面）'}\n深度 ${HW.depth.toFixed(1)} mm   距離 ${HW.tof} mm   靜止 ${HW.base|0} mm\n茶壺 ${HW.pot} 電話 ${G.called?'已接通':'自動求救'} AED ${HW.aed}\n胸口接觸點 ${HW.contact}\n狀態 ${S}${G.busy?' (對白中)':''}   按壓 ${G.comps.length}`;
+    $('#raw').textContent = `聲音 ${AC?AC.state:'未啟動（點一下畫面）'}\n深度 ${HW.depth.toFixed(1)} mm   距離 ${HW.tof} mm   靜止 ${HW.base|0} mm\n茶壺 ${HW.pot} 電話 ${G.called?'已接通':'自動求救'} AED座 ${'aedLift' in PLACED?(PLACED.aedLift?'放好':'拎起'):'冇接'} 貼片 ${HW.pads} AED掣 ${HW.aed}\n胸口接觸點 ${HW.contact}\n狀態 ${S}${G.busy?' (對白中)':''}   按壓 ${G.comps.length}`;
     SIMOBJ.forEach(([k])=>{ const b=$('#sim_'+k); if(b) b.classList.toggle('on', !!HW[k] && k!=='shoulder'); });
   }
   requestAnimationFrame(frame);
@@ -1249,7 +1266,8 @@ function updateVitals(now, active){
 /* rising edges of the physical objects become game events */
 let lastTap=-1e9;
 function edges(){
-  ['pot','aed'].forEach(k=>{ if(HW[k] && !PREV[k]) fire(k); PREV[k]=HW[k]; });
+  ['pot','aed','aedLift'].forEach(k=>{ if(HW[k] && !PREV[k]) fire(k); PREV[k]=HW[k]; });
+  if(HW.padsEv){ HW.padsEv=0; fire('pads'); }
   if(HW.shockEv){ HW.shockEv=0; fire('shock'); }
 
   if(HW.chinEv){ HW.chinEv=0; fire('chin'); }
