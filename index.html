@@ -1172,7 +1172,7 @@ function frame(now){
   if(rescue && !G.busy){
     // survival model: falls while nobody is compressing
     const compressing = now-G.lastComp<1300; const recentGood = G.comps.length && G.comps[G.comps.length-1].good;
-    let rate = compressing ? (recentGood?0:0.3) : 0.9; if(S.startsWith('AED_') && S!=='AED_WAIT') rate=0.25; if(S==='POSTURE') rate=0;
+    let rate = compressing ? (recentGood?-0.45:0.3) : 0.9;   // good pushing slowly wins the chance back if(S.startsWith('AED_') && S!=='AED_WAIT') rate=0.25; if(S==='POSTURE') rate=0;
     G.surv = clamp(G.surv - rate*dt/1000*(FAST?0:1), 3, 95);
     // real-time mode: reveal the hint after a delay
     if(G.objGeneric && now-G.tState>CFG.hintDelayMs){ G.flags.hinted=true; setObj(G.objKey,false); }
