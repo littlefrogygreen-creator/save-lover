@@ -61,3 +61,5 @@
 #aedLcd{font-size:36px;line-height:1.25}#aedLcd small{font-size:18px}
 #aedSteps div{font-size:21px}#aedSteps div b{font-size:14px}
 #chapterTrail{font-size:18px;gap:24px}
+/* no photo on the certificate any more: seal sits top-right of the text */
+#certSeal{left:auto;right:60px;top:60px;width:150px;height:150px;font-size:80px}
